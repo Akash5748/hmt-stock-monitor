@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HMT Watch Stock Alert</title>
+  <meta name="theme-color" content="#151515">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #111;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 40px auto;
+      padding: 25px;
+      background: #202020;
+      border-radius: 18px;
+      border: 1px solid #444;
+    }
+
+    h1 {
+      font-size: 25px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #aaa;
+      font-size: 14px;
+    }
+
+    .watch {
+      margin: 25px 0;
+      padding: 18px;
+      background: #303030;
+      border-radius: 12px;
+    }
+
+    .status {
+      color: #ffb347;
+      font-weight: bold;
+      margin: 15px 0;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 9px;
+      background: #d4a84f;
+      color: #111;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .link {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      color: #e8c477;
+      text-decoration: none;
+    }
+
+    .info {
+      margin-top: 25px;
+      padding-top: 15px;
+      border-top: 1px solid #444;
+      color: #aaa;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+  </style>
+
+  <script
+    src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
+    defer>
+  </script>
+
+  <script>
+    const ONESIGNAL_APP_ID = "PASTE_ONESIGNAL_APP_ID_HERE";
+
+    window.OneSignalDeferred =
+      window.OneSignalDeferred || [];
+
+    let oneSignalReady = false;
+
+    OneSignalDeferred.push(async function(OneSignal) {
+      if (ONESIGNAL_APP_ID === "PASTE_ONESIGNAL_APP_ID_HERE") {
+        return;
+      }
+
+      try {
+        await OneSignal.init({
+          appId: ONESIGNAL_APP_ID,
+          serviceWorkerPath:
+            "/hmt-stock-monitor/OneSignalSDKWorker.js",
+          serviceWorkerParam: {
+            scope: "/hmt-stock-monitor/"
+          }
+        });
+
+        oneSignalReady = true;
+        updateStatus();
+      } catch (error) {
+        console.error("OneSignal error:", error);
+      }
+    });
+
+    async function enableNotifications() {
+      if (!oneSignalReady) {
+        alert("Notification setup is not configured yet.");
+        return;
+      }
+
+      try {
+        await OneSignal.Notifications.requestPermission();
+        updateStatus();
+      } catch (error) {
+        alert("Could not enable notifications. Check Brave settings.");
+      }
+    }
+
+    function updateStatus() {
+      const status = document.getElementById("notificationStatus");
+
+      if (!oneSignalReady) {
+        status.textContent = "Setup pending";
+        return;
+      }
+
+      status.textContent =
+        OneSignal.Notifications.permission
+          ? "Permission granted"
+          : "Notifications not enabled";
+    }
+  </script>
+</head>
+
+<body>
+  <div class="container">
+
+    <h1>⌚ HMT Stock Alert</h1>
+
+    <p class="subtitle">
+      Automatic watch availability monitoring
+    </p>
+
+    <div class="watch">
+      <h2>HMT Kohinoor Automatic Maroon</h2>
+
+      <p>Product price: ₹11,199</p>
+
+      <p class="status" id="stockStatus">
+        Stock checker setup pending
+      </p>
+
+      <p>
+        Monitoring interval: Every 5 minutes
+      </p>
+
+      <p>
+        Monitoring schedule: 24 hours
+      </p>
+    </div>
+
+    <h3>Browser Notifications</h3>
+
+    <p id="notificationStatus">
+      Checking notification setup...
+    </p>
+
+    <button onclick="enableNotifications()">
+      Enable Browser Notifications
+    </button>
+
+    <a
+      class="link"
+      href="https://www.hmtwatches.in/product-986-hmt-kohinoor-automatic-maroon"
+      target="_blank">
+      Visit Official HMT Product Page
+    </a>
+
+    <div class="info">
+      <p>Bot: HMT Kohinoor Stock Monitor</p>
+      <p>Browser: Brave on Android</p>
+      <p>Automatic monitoring: Pending setup</p>
+      <p>Alerts: Browser push notifications</p>
+    </div>
+
+  </div>
+</body>
+</html>
